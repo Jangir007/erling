@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Erling Haaland — The Unofficial File & Meme Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --night: #0A1420;
+    --night-2: #0E1E33;
+    --panel: #10233B;
+    --panel-2: #142A46;
+    --line: rgba(237,242,248,0.12);
+    --line-soft: rgba(237,242,248,0.06);
+    --city: #6CC4F4;
+    --city-bright: #A9E4FF;
+    --norway: #EF3340;
+    --norway-deep: #8E1520;
+    --pitch: #33D17E;
+    --paper: #EDF2F8;
+    --muted: #90A2BE;
+    --robot: #39FF9C;
+    --display: 'Big Shoulders Display', sans-serif;
+    --body-f: 'Inter', sans-serif;
+    --mono: 'Space Mono', monospace;
+    --nav-h: 68px;
+  }
+
+  .center {
+    margin: auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: radial-gradient(120% 90% at 85% -10%, #14304f 0%, var(--night) 45%), var(--night);
+    color: var(--paper);
+    font-family: var(--body-f);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    cursor: default;
+  }
+  img{ max-width:100%; height:auto; display:block; object-fit: cover; }
+  a{ color: inherit; }
+  ::selection{ background: var(--city); color: var(--night); }
+
+  ::-webkit-scrollbar{ width: 10px; }
+  ::-webkit-scrollbar-track{ background: var(--night); }
+  ::-webkit-scrollbar-thumb{ background: var(--panel-2); border-radius: 8px; border: 2px solid var(--night); }
+
+  :focus-visible{ outline: 2px solid var(--city-bright); outline-offset: 3px; }
+
+  /* ---------- texture layers ---------- */
+  .grain{
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background-image:
+      linear-gradient(rgba(237,242,248,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(237,242,248,0.035) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(80% 60% at 50% 0%, black, transparent 85%);
+    opacity: 0.5;
+  }
+
+  .scanlines{
+    position: fixed; inset:0; z-index: 60; pointer-events:none;
+    background: repeating-linear-gradient( to bottom, rgba(57,255,156,0.06) 0px, rgba(57,255,156,0.06) 1px, transparent 2px, transparent 4px );
+    opacity: 0; transition: opacity .35s ease;
+    mix-blend-mode: screen;
+  }
+  body.robot-mode .scanlines{ opacity: 1; }
+  body.robot-mode{ cursor: crosshair; }
+
+  .hud{
+    position: fixed; left: 14px; bottom: 14px; z-index: 61;
+    font-family: var(--mono); font-size: 11px; letter-spacing:.04em;
+    color: var(--robot); background: rgba(6,20,14,0.7);
+    border: 1px solid rgba(57,255,156,0.45); padding: 8px 12px;
+    border-radius: 3px; opacity: 0; transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  body.robot-mode .hud{ opacity: 1; transform: translateY(0); }
+  .hud__dot{ display:inline-block; width:6px; height:6px; background: var(--robot); border-radius:50%; margin-right:6px; animation: blink 1.2s steps(1) infinite; }
+
+  /* ---------- image placeholders styling ---------- */
+  .img-box{
+    position: relative;
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .img-box img{
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    background-color: var(--panel-2);
+  }
+  .img-box__caption{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    padding: 6px 10px;
+    background: rgba(10,20,32,0.8);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  /* ---------- reveal ---------- */
+  [data-reveal]{ opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  [data-reveal].is-visible{ opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    html{ scroll-behavior: auto; }
+  }
+
+  /* ---------- type helpers ---------- */
+  .eyebrow{
+    font-family: var(--mono); font-size: 12px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--city-bright); margin: 0 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:7px; height:7px; background: var(--city); display:inline-block; }
+  .eyebrow.n::before{ background: var(--norway); }
+  .eyebrow.n{ color: #ff8b93; }
+
+  h1,h2,h3{ font-family: var(--display); font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+
+  .section{ position: relative; padding: 108px 6vw 96px; max-width: 1240px; margin: 0 auto; }
+  .section__head{ max-width: 720px; margin-bottom: 56px; }
+  .section__head h2{ font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.02; }
+  .section__lede{ color: var(--muted); font-size: 1.05rem; max-width: 60ch; margin-top: 16px; }
+
+  /* ---------- nav ---------- */
+  .nav{
+    position: fixed; top:0; left:0; right:0; z-index: 50; height: var(--nav-h);
+    display:flex; align-items:center; justify-content: space-between;
+    padding: 0 5vw; backdrop-filter: blur(10px);
+    background: linear-gradient(to bottom, rgba(10,20,32,0.86), rgba(10,20,32,0.55));
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nav__mark{ font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: .02em; text-decoration:none; }
+  .nav__mark span{ color: var(--city); }
+  .nav__links{ display:flex; gap: 30px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; }
+  .nav__links a{ text-decoration:none; color: var(--muted); position:relative; padding: 4px 0; }
+  .nav__links a:hover{ color: var(--paper); }
+  .nav__links a::after{ content:""; position:absolute; left:0; right:100%; bottom:-2px; height:1px; background: var(--city); transition: right .25s ease; }
+  .nav__links a:hover::after{ right:0; }
+  @media (max-width: 860px){ .nav__links{ display:none; } }
+
+  .robot-toggle{
+    display:flex; align-items:center; gap:9px; background: var(--panel);
+    border: 1px solid var(--line); color: var(--paper); font-family: var(--mono);
+    font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 8px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .robot-toggle__dot{ width:8px; height:8px; border-radius:50%; background: #48607f; transition: background .2s ease, box-shadow .2s ease; }
+  .robot-toggle[aria-pressed="true"] .robot-toggle__dot{ background: var(--robot); box-shadow: 0 0 8px var(--robot); }
+  .robot-toggle:hover{ border-color: var(--city); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position: relative; min-height: 100svh; display:flex; flex-direction:column;
+    justify-content:center; padding: calc(var(--nav-h) + 40px) 6vw 60px; overflow:hidden;
+  }
+  .hero__ghost{
+    position:absolute; right: -4vw; top: 45%; transform: translateY(-50%);
+    font-family: var(--display); font-weight: 900; font-size: clamp(320px, 48vw, 680px);
+    line-height:1; color: var(--paper); opacity: .045; z-index:0; user-select:none;
+  }
+  .hero__arc{ position:absolute; left:-12vw; bottom:-18vw; width: 55vw; max-width:640px; opacity:.16; z-index:0; }
+  .hero__grid{ display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: center; position: relative; z-index: 1; max-width: 1200px; }
+  @media (max-width: 900px){ .hero__grid{ grid-template-columns: 1fr; } }
+  .hero__inner{ max-width: 900px; }
+  .hero__title{ font-size: clamp(3.1rem, 10.5vw, 7.4rem); line-height: .92; text-transform: uppercase; }
+  .hero__title span{ color: var(--city); display:block; }
+  .hero__tagline{ font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--paper); max-width: 46ch; margin: 26px 0 0; font-weight: 500; }
+  .hero__tagline b{ color: var(--city-bright); font-weight: 700; }
+
+  .hero__stats{ display:flex; gap: clamp(24px, 4vw, 56px); flex-wrap:wrap; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .hstat__num{ font-family: var(--mono); font-weight: 700; font-size: clamp(2rem, 4.2vw, 2.8rem); color: var(--city-bright); display:block; }
+  .hstat__label{ font-size: 12.5px; color: var(--muted); letter-spacing: .02em; display:block; max-width: 16ch; margin-top: 4px; }
+
+  .hero__note{ font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing:.03em; margin-top: 30px; }
+
+  .hero__scroll{
+    position:absolute; bottom: 28px; left: 6vw; font-family: var(--mono); font-size: 11px;
+    letter-spacing: .18em; color: var(--muted); display:flex; align-items:center; gap:10px;
+  }
+  .hero__scroll::after{ content:"↓"; animation: bob 1.6s ease-in-out infinite; }
+
+  @keyframes bob{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(6px);} }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- stats strip ---------- */
+  .stats-strip{
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .sstat{ padding: 34px 22px; border-right: 1px solid var(--line); text-align:left; }
+  .sstat:last-child{ border-right:none; }
+  .sstat__num{ font-family: var(--mono); font-weight:700; font-size: clamp(1.7rem, 3vw, 2.3rem); color: var(--pitch); }
+  .sstat__label{ font-size: 12px; color: var(--muted); margin-top:6px; letter-spacing:.02em; }
+  @media (max-width: 760px){ .stats-strip{ grid-template-columns: repeat(2,1fr);} .sstat:nth-child(2){ border-right:none;} }
+
+  /* ---------- timeline ---------- */
+  .timeline{ list-style:none; margin:0; padding:0; position: relative; }
+  .timeline::before{ content:""; position:absolute; left: 13px; top:10px; bottom:10px; width:1px; background: var(--line); }
+  .timeline__item{ position: relative; padding: 0 0 52px 52px; }
+  .timeline__item:last-child{ padding-bottom: 0; }
+  .timeline__dot{ position:absolute; left: 6px; top: 4px; width: 15px; height:15px; border-radius:50%; background: var(--night); border: 2px solid var(--city); }
+  .timeline__item.is-current .timeline__dot{ background: var(--city); box-shadow: 0 0 0 4px rgba(108,196,244,.18); }
+  .timeline__meta{ font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing:.05em; margin-bottom:6px; text-transform:uppercase; }
+  .timeline__club{ font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2rem); }
+  .timeline__desc{ color: var(--muted); max-width: 62ch; margin-top: 10px; font-size: .98rem; }
+  .timeline__tags{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+  .tag{ font-family: var(--mono); font-size: 11px; letter-spacing:.03em; color: var(--city-bright); border: 1px solid rgba(108,196,244,.35); padding: 5px 10px; border-radius: 999px; background: rgba(108,196,244,.06); }
+  .timeline__image{ margin-top: 16px; max-width: 480px; }
+
+  /* ---------- world cup ---------- */
+  .worldcup{ background: radial-gradient(120% 100% at 10% 0%, rgba(239,51,64,0.14), transparent 55%), var(--night-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); max-width:none; padding: 108px 6vw 96px; }
+  .worldcup__inner{ max-width: 1240px; margin: 0 auto; }
+  .wc-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 980px){ .wc-grid{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 560px){ .wc-grid{ grid-template-columns: 1fr;} }
+  .wc-card{
+    position: relative; background: var(--panel); border: 1px dashed rgba(237,242,248,.22);
+    border-radius: 10px; padding: 22px 20px 24px;
+  }
+  .wc-card::before, .wc-card::after{
+    content:""; position:absolute; width:14px; height:14px; background: var(--night-2);
+    border-radius:50%; top:50%; transform: translateY(-50%);
+  }
+  .wc-card::before{ left:-8px; } .wc-card::after{ right:-8px; }
+  .wc-card__stage{ font-family: var(--mono); font-size: 11px; color: #ff8b93; letter-spacing:.05em; text-transform:uppercase; }
+  .wc-card__score{ font-family: var(--display); font-weight:800; font-size: 2.1rem; margin: 8px 0 4px; }
+  .wc-card__opp{ font-size: .92rem; color: var(--muted); }
+  .wc-card__note{ font-size: .85rem; color: var(--paper); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+
+  .wc-strip{ margin-top: 22px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 10px; background: rgba(237,242,248,.03); font-size: .95rem; color: var(--muted); }
+  .wc-strip b{ color: var(--paper); }
+
+  /* ---------- trophies ---------- */
+  .trophy-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 980px){ .trophy-grid{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 520px){ .trophy-grid{ grid-template-columns: 1fr;} }
+  .trophy{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px; transition: transform .25s ease, border-color .25s ease;
+  }
+  .trophy:hover{ transform: translateY(-4px); border-color: var(--city); }
+  .trophy svg{ width: 30px; height:30px; color: var(--city-bright); }
+  .trophy__name{ font-family: var(--display); font-weight: 700; font-size: 1.25rem; margin-top: 14px; }
+  .trophy__year{ font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .trophy.is-treble{
+    background: linear-gradient(155deg, rgba(108,196,244,.14), rgba(51,209,126,.08));
+    border-color: rgba(108,196,244,.5);
+  }
+  .trophy.is-treble .trophy__name{ color: var(--city-bright); }
+
+  .records{ margin-top: 64px; }
+  .record-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  @media (max-width: 980px){ .record-grid{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 520px){ .record-grid{ grid-template-columns: 1fr;} }
+  .record{ border-left: 2px solid var(--pitch); padding: 4px 0 4px 18px; }
+  .record__num{ font-family: var(--mono); font-weight:700; font-size: 1.6rem; color: var(--pitch); }
+  .record__label{ font-size: .88rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- memes ---------- */
+  .memes{ max-width:none; padding: 108px 6vw 96px; }
+  .memes__inner{ max-width:1240px; margin:0 auto; }
+
+  .celeb-switch{ background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; margin-bottom: 48px; }
+  .celeb-tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 22px; }
+  .celeb-tab{
+    font-family: var(--mono); font-size: 12px; letter-spacing:.04em; text-transform:uppercase;
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 9px 16px; border-radius: 999px; cursor:pointer; transition: all .2s ease;
+  }
+  .celeb-tab.is-active{ color: var(--night); background: var(--city-bright); border-color: var(--city-bright); }
+  .celeb-panel{ display:none; grid-template-columns: 220px 1fr; gap: 26px; align-items:center; }
+  .celeb-panel.is-active{ display:grid; }
+  @media (max-width:640px){ .celeb-panel.is-active{ grid-template-columns: 1fr; } }
+  .celeb-title{ font-family: var(--display); font-weight:700; font-size:1.4rem; margin-bottom:6px; }
+  .celeb-desc{ color: var(--muted); font-size:.95rem; max-width: 60ch; }
+
+  .meme-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 980px){ .meme-grid{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 620px){ .meme-grid{ grid-template-columns: 1fr;} }
+  .meme-card{ background: var(--panel); border:1px solid var(--line); border-radius: 12px; padding: 22px; transition: border-color .2s ease, transform .2s ease; display:flex; flex-direction:column; gap:12px; }
+  .meme-card:hover{ border-color: var(--robot); transform: translateY(-3px); }
+  .meme-card__origin{ font-family: var(--mono); font-size: 10.5px; color: var(--city-bright); letter-spacing:.04em; text-transform:uppercase; }
+  .meme-card__title{ font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin: 0; color: var(--paper); }
+  .meme-card__desc{ font-size: .92rem; color: var(--muted); }
+  .meme-card__joke{ font-style: italic; color: var(--robot); font-size: .88rem; border-left: 2px solid var(--robot); padding-left: 8px; margin-top: auto; }
+
+  /* ---------- off pitch bento ---------- */
+  .bento{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 980px){ .bento{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 620px){ .bento{ grid-template-columns: 1fr;} }
+  .bento-card{ background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display:flex; flex-direction:column; gap:10px; }
+  .bento-card svg{ width:26px; height:26px; color: var(--pitch); }
+  .bento-card__title{ font-family: var(--display); font-weight:700; font-size: 1.15rem; margin:0; }
+  .bento-card__desc{ font-size: .9rem; color: var(--muted); }
+  .bento-card.wide{ grid-column: span 2; }
+  @media (max-width: 620px){ .bento-card.wide{ grid-column: span 1; } }
+
+  /* ---------- footer ---------- */
+  .footer{ position: relative; padding: 70px 6vw 40px; border-top: 1px solid var(--line); overflow:hidden; }
+  .footer__ghost{ position:absolute; left:50%; top:50%; transform: translate(-50%,-45%); font-family:var(--display); font-weight:900; font-size: 34vw; color:var(--paper); opacity:.025; z-index:0; }
+  .footer__inner{ position:relative; z-index:1; max-width:1240px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px; }
+  .footer__mark{ font-family: var(--display); font-weight:800; font-size:1.4rem; }
+  .footer__mark span{ color:var(--city); }
+  .footer__note{ font-family: var(--mono); font-size: 11.5px; color: var(--muted); max-width: 46ch; line-height:1.7; }
+</style>
+</head>
+<body>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true"><span class="hud__dot"></span>SYS://UNIT_09 — STATUS: SCORING — BATTERY: 100%</div>
+
+  <nav class="nav">
+    <a class="nav__mark" href="#top">HAALAND<span>·9</span></a>
+    <div class="nav__links">
+      <a href="#career">Career</a>
+      <a href="#worldcup">World Cup</a>
+      <a href="#trophies">Trophies</a>
+      <a href="#memes">Memes &amp; Jokes</a>
+      <a href="#offpitch">Off Pitch</a>
+    </div>
+    <button class="robot-toggle" id="robotToggle" aria-pressed="false" type="button">
+      <span class="robot-toggle__dot"></span>
+      <span class="robot-toggle__label">Robot Mode</span>
+    </button>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div class="hero__ghost">9</div>
+    <svg class="hero__arc" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+      <circle cx="0" cy="400" r="220" stroke="#EDF2F8" stroke-width="1.2"/>
+      <circle cx="0" cy="400" r="140" stroke="#6CC4F4" stroke-width="1.2"/>
+    </svg>
+    <div class="hero__grid">
+      <div class="hero__inner">
+        <p class="eyebrow">Manchester City · No. 9 · Norway</p>
+        <h1 class="hero__title">ERLING<span>HAALAND</span></h1>
+        <p class="hero__tagline">Norway's goal cyborg. Manchester City's <b>cheat code</b>. The guy who turns defenders into background scenery and pre-game interviews into comedy gold.</p>
+        <div class="hero__stats">
+          <div class="hstat"><span class="hstat__num" data-count="172">0</span><span class="hstat__label">Goals for Man City</span></div>
+          <div class="hstat"><span class="hstat__num" data-count="57">0</span><span class="hstat__label">Norway goals (Record)</span></div>
+          <div class="hstat"><span class="hstat__num" data-count="36">0</span><span class="hstat__label">PL single-season record</span></div>
+        </div>
+        <p class="hero__note">UNOFFICIAL FAN FILE · SYSTEM UPDATE: JULY 2026</p>
+      </div>
+      <div class="img-box">
+        <img src="haaland-eating.png" alt="Erling Haaland smiling in Manchester City kit" />
+        <div class="img-box__caption">UNIT_09: Ready to devour defenses.</div>
+      </div>
+    </div>
+    <div class="hero__scroll">SCROLL TO LOAD DATA</div>
+  </header>
+
+  <!-- ================= STAT STRIP ================= -->
+  <section class="stats-strip" id="stats" data-reveal>
+    <div class="sstat"><span class="sstat__num" data-count="207">0</span><div class="sstat__label">City Apps (0.83 goals/game)</div></div>
+    <div class="sstat"><span class="sstat__num" data-count="7">0</span><div class="sstat__label">Goals at 2026 World Cup</div></div>
+    <div class="sstat"><span class="sstat__num" data-count="9">0</span><div class="sstat__label">Major Trophies Won</div></div>
+    <div class="sstat"><span class="sstat__num" data-count="100">0</span><div class="sstat__label">% Pure Nordic Cybernetics</div></div>
+  </section>
+
+  <!-- ================= CAREER ================= -->
+  <section class="section career" id="career">
+    <div class="section__head" data-reveal>
+      <p class="eyebrow">The Glitch in Football History</p>
+      <h2>From Bryne to Global Domination</h2>
+      <p class="section__lede">Five clubs, three countries, and one simple rule: if Erling gets the ball inside the 18-yard box, the goalkeeper's life flashes before their eyes.</p>
+    </div>
+
+    <ol class="timeline">
+      <li class="timeline__item" data-reveal>
+        <span class="timeline__dot"></span>
+        <div class="timeline__meta">2016 – 2017 · Hometown Club</div>
+        <div class="timeline__club">Bryne FK</div>
+        <p class="timeline__desc">Made his senior debut as a thin teenager. Scouts noted he ran fast, hit hard, and looked suspiciously like he was forged in a secret Norwegian mountain laboratory.</p>
+        <div class="timeline__tags"><span class="tag">Norway</span><span class="tag">Software v1.0</span></div>
+        <div class="timeline__image img-box">
+          <img src="bryne.png" alt="Young Haaland at Bryne FK" />
+          <div class="img-box__caption">Early build: Before the cyborg upgrades.</div>
+        </div>
+      </li>
+      <li class="timeline__item" data-reveal>
+        <span class="timeline__dot"></span>
+        <div class="timeline__meta">2017 – 2019 · Breakthrough</div>
+        <div class="timeline__club">Molde FK</div>
+        <p class="timeline__desc">Coached by Ole Gunnar Solskjær. Scored 4 goals in 21 minutes against Brann to prove that Norwegian defenders were merely temporary obstacles.</p>
+        <div class="timeline__tags"><span class="tag">Eliteserien</span><span class="tag">4 Goals in 21 Mins</span></div>
+      </li>
+      <li class="timeline__item" data-reveal>
+        <span class="timeline__dot"></span>
+        <div class="timeline__meta">2019 – 2020 · Champions League Horror Show</div>
+        <div class="timeline__club">RB Salzburg</div>
+        <p class="timeline__desc">Scored a debut UCL hat-trick before halftime while sleeping with his match balls like girlfriends. Europe realized a new monster had arrived.</p>
+        <div class="timeline__tags"><span class="tag">UCL Debut Hat-trick</span><span class="tag">Ball Sleeper</span></div>
+        <div class="timeline__image img-box">
+          <img src="salzburg.png" alt="Haaland celebrating for Salzburg" />
+          <div class="img-box__caption">Introducing himself to European goalkeepers.</div>
+        </div>
+      </li>
+      <li class="timeline__item" data-reveal>
+        <span class="timeline__dot"></span>
+        <div class="timeline__meta">2020 – 2022 · Bundesliga Terror</div>
+        <div class="timeline__club">Borussia Dortmund</div>
+        <p class="timeline__desc">77 goals in 80 games. Spent two years sprinting past defenders at 36 km/h and making post-match interviewers question their life choices with one-word answers.</p>
+        <div class="timeline__tags"><span class="tag">80 Games / 77 Goals</span><span class="tag">Interview Legend</span></div>
+      </li>
+      <li class="timeline__item is-current" data-reveal>
+        <span class="timeline__dot"></span>
+        <div class="timeline__meta">2022 – Present · Premier League Broken</div>
+        <div class="timeline__club">Manchester City</div>
+        <p class="timeline__desc">Broke the all-time Premier League single-season record in year one (36 goals), grabbed a Treble, and reached 100 league goals faster than anyone in history.</p>
+        <div class="timeline__tags"><span class="tag">2023 Treble</span><span class="tag">36 Goals Record</span><span class="tag">Cheat Code</span></div>
+        <div class="timeline__image img-box">
+          <img src="hattrick.png" alt="Haaland celebrating a goal for Manchester City" />
+          <div class="img-box__caption">Average Saturday: Scored 3 goals, touched the ball 5 times.</div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ================= WORLD CUP ================= -->
+  <section class="worldcup" id="worldcup">
+    <div class="worldcup__inner">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow n">World Cup 2026</p>
+        <h2>Norway's Summer Invasion</h2>
+        <p class="section__lede">After a 28-year drought, Norway invaded the World Cup with Haaland wearing <b style="color:var(--paper)">"Braut Haaland"</b> on his back. Defenders tried everything to stop him, including asking for his firmware password.</p>
+      </div>
+
+      <div class="wc-grid">
+        <div class="wc-card" data-reveal>
+          <div class="wc-card__stage">Group Stage</div>
+          <div class="wc-card__score">4–1</div>
+          <div class="wc-card__opp">Norway vs. Iraq</div>
+          <div class="wc-card__note">Two goals in his World Cup debut. Total touches: 6. Goal conversion efficiency: 100%.</div>
+        </div>
+        <div class="wc-card" data-reveal>
+          <div class="wc-card__stage">Round of 32</div>
+          <div class="wc-card__score">2–1</div>
+          <div class="wc-card__opp">Norway vs. Côte d'Ivoire</div>
+          <div class="wc-card__note">Late game-winner smashed so hard the net needed structural repairs after the match.</div>
+        </div>
+        <div class="wc-card" data-reveal>
+          <div class="wc-card__stage">Round of 16</div>
+          <div class="wc-card__score">2–1</div>
+          <div class="wc-card__opp">Norway vs. Brazil</div>
+          <div class="wc-card__note">Sent 5-time champions packing. Samba football met Norwegian steel, steel won.</div>
+        </div>
+        <div class="wc-card" data-reveal>
+          <div class="wc-card__stage">Quarterfinal</div>
+          <div class="wc-card__score">1–2</div>
+          <div class="wc-card__opp">Norway vs. England (AET)</div>
+          <div class="wc-card__note">England deployed 4 defenders specifically tasked with hugging Haaland for 120 minutes.</div>
+        </div>
+      </div>
+
+      <div class="wc-strip" data-reveal>
+        <b>7 Goals Total:</b> Haaland left the tournament with the Golden Boot race ablaze and opponent defenders needing therapy.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TROPHIES ================= -->
+  <section class="section trophies" id="trophies">
+    <div class="section__head" data-reveal>
+      <p class="eyebrow">Hardware Store</p>
+      <h2>The Trophy Vault</h2>
+      <p class="section__lede">Haaland collects silverware faster than your dad collects unused gym memberships.</p>
+    </div>
+
+    <div class="trophy-grid">
+      <div class="trophy is-treble" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v3a6 6 0 0 1-12 0V4Z"/><path d="M6 5H3a3 3 0 0 0 3 5"/><path d="M18 5h3a3 3 0 0 1-3 5"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M9 17h6l1 3H8l1-3Z"/></svg>
+        <div class="trophy__name">The Treble</div>
+        <div class="trophy__year">2023 · Completed Football in Season 1</div>
+      </div>
+      <div class="trophy" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v3a6 6 0 0 1-12 0V4Z"/><path d="M6 5H3a3 3 0 0 0 3 5"/><path d="M18 5h3a3 3 0 0 1-3 5"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M9 17h6l1 3H8l1-3Z"/></svg>
+        <div class="trophy__name">Champions League</div>
+        <div class="trophy__year">2023</div>
+      </div>
+      <div class="trophy" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v3a6 6 0 0 1-12 0V4Z"/><path d="M6 5H3a3 3 0 0 0 3 5"/><path d="M18 5h3a3 3 0 0 1-3 5"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M9 17h6l1 3H8l1-3Z"/></svg>
+        <div class="trophy__name">Premier League</div>
+        <div class="trophy__year">×2 · Back-to-Back dominance</div>
+      </div>
+      <div class="trophy" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v3a6 6 0 0 1-12 0V4Z"/><path d="M6 5H3a3 3 0 0 0 3 5"/><path d="M18 5h3a3 3 0 0 1-3 5"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M9 17h6l1 3H8l1-3Z"/></svg>
+        <div class="trophy__name">FA Cup</div>
+        <div class="trophy__year">×2 · 2023, 2026</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;" class="img-box" data-reveal>
+      <img src="trophy.png" alt="Erling Haaland celebrating with trophies" />
+      <div class="img-box__caption">Haaland adding another trophy to his personal museum.</div>
+    </div>
+  </section>
+
+  <!-- ================= MEMES & JOKES ================= -->
+  <section class="memes" id="memes">
+    <div class="memes__inner">
+      <div class="section section__head" style="padding:0; max-width:720px; margin:0 0 56px;" data-reveal>
+        <p class="eyebrow">The Internet's Favorite Cyborg</p>
+        <h2>Memes, Jokes &amp; Lore</h2>
+        <p class="section__lede">Is he a human? A Nordic god? A sentient piece of goalscoring software created in a secret lab? Here is the internet's definitive breakdown of Erling Haaland jokes.</p>
+      </div>
+
+      <!-- Celebration Switcher -->
+      <div class="celeb-switch" data-reveal>
+        <div class="celeb-tabs" role="tablist">
+          <button class="celeb-tab is-active" data-target="robot" role="tab" type="button">The Robot</button>
+          <button class="celeb-tab" data-target="meditate" role="tab" type="button">Zen Master</button>
+          <button class="celeb-tab" data-target="stayhumble" role="tab" type="button">"Stay Humble"</button>
+        </div>
+
+        <div class="celeb-panel is-active" data-panel="robot">
+          <div class="img-box">
+            <img src="robot.png" alt="Haaland doing the robot celebration" />
+          </div>
+          <div>
+            <div class="celeb-title">System Error: Goal Machine Activated</div>
+            <div class="celeb-desc">After scoring, Haaland often runs with stiff arms and robotic movements. Scientists confirm this is just his internal cooling fan kicking in after overclocking his CPU.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meme Cards Grid -->
+      <div class="meme-grid">
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #1 · Cybernetics</div>
+          <div class="meme-card__title">"He's Not Human"</div>
+          <div class="meme-card__desc">Opposing fans literally started a UK petition asking the government to ban Erling Haaland from the Premier League because "it's just not fair to normal humans."</div>
+          <div class="img-box">
+            <img src="rename.png" alt="Petition to ban Haaland meme" />
+          </div>
+          <div class="meme-card__joke">" Haaland doesn't take doping tests, he takes anti-virus scans."</div>
+        </div>
+
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #2 · Post-Match Interviews</div>
+          <div class="meme-card__title">The 2-Word Interviewer Nightmare</div>
+          <div class="meme-card__desc">Reporter: "Erling, walk us through the tactically intricate sequence of events that led to your second goal?"<br>Erling: "Ball came. I kicked. Goal. Good."</div>
+          <div class="img-box">
+            <img src="interview.png" alt="Haaland iconic interview expression" />
+          </div>
+          <div class="meme-card__joke">"He spends less words in interviews than touches on the pitch."</div>
+        </div>
+
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #3 · Tactical Efficiency</div>
+          <div class="meme-card__title">3 Touches, 3 Goals, 0 Mistakes</div>
+          <div class="meme-card__desc">Midfielders work hard for 90 minutes passing the ball. Haaland touches the ball 4 times in a game: 1 kickoff, 3 goals. Refuses to elaborate. Leaves.</div>
+          <div class="img-box">
+            <img src="heatmap.png" alt="Haaland heatmap meme showing only middle spot" />
+          </div>
+          <div class="meme-card__joke">"Haaland's heat map is just a single red pixel in the center of the opponent's net."</div>
+        </div>
+
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #4 · Sleep Routine</div>
+          <div class="meme-card__title">Sleeping With Match Balls</div>
+          <div class="meme-card__desc">Haaland admitted he takes hat-trick match balls to bed with him and calls them his "girlfriends." Defense attorneys for hat-trick balls are still reviewing the case.</div>
+          <div class="img-box">
+            <img src="meme4.png" alt="Haaland holding match balls" />
+          </div>
+          <div class="meme-card__joke">"Most footballers dream of hat-tricks. Haaland literally sleeps next to them."</div>
+        </div>
+
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #5 · Iconic Phrases</div>
+          <div class="meme-card__title">"Stay Humble, Eh?"</div>
+          <div class="meme-card__desc">After a heated match against Arsenal, Haaland patted opposition manager Mikel Arteta on the back and casually advised him to "Stay humble." It instantly became top-tier football banter.</div>
+          <div class="img-box">
+            <img src="mem5.png" alt="Haaland telling people to stay humble" />
+          </div>
+          <div class="meme-card__joke">"The ultimate disrespect delivered with Nordic polite sincerity."</div>
+        </div>
+
+        <div class="meme-card" data-reveal>
+          <div class="meme-card__origin">Meme #6 · Daemon Targaryen Lookalike</div>
+          <div class="meme-card__title">House of the Dragon Twin</div>
+          <div class="meme-card__desc">Internet sleuths quickly realized Haaland bears an uncanny resemblance to Daemon Targaryen from House of the Dragon. Neither can be stopped when charging at full speed.</div>
+          <div class="img-box">
+            <img src="meme6.png" alt="Haaland Targaryen comparison meme" />
+          </div>
+          <div class="meme-card__joke">"First of his name, King of the 6-yard box, Breaker of defenders."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OFF PITCH ================= -->
+  <section class="section offpitch" id="offpitch">
+    <div class="section__head" data-reveal>
+      <p class="eyebrow">Cyborg Maintenance Routine</p>
+      <h2>Life Off the Pitch</h2>
+      <p class="section__lede">How does Haaland recharge his batteries? Raw milk, blue-light glasses, and sleeping with tape over his mouth. Yes, really.</p>
+    </div>
+
+    <div class="bento">
+      <div class="bento-card wide" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div class="bento-card__title">The Cybernetic Diet: Raw Milk &amp; Bovine Heart</div>
+        <div class="bento-card__desc">While other players hire personal chefs for gourmet pasta, Haaland drinks gallons of unpasteurized milk and eats cow liver and heart. He calls it "eating like a king." Defenders call it "why is he running through my bones?"</div>
+        <div style="margin-top:12px;" class="img-box">
+          <img src="biohacking.png" alt="Haaland biohacking diet graphic" />
+        </div>
+      </div>
+
+      <div class="bento-card" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <div class="bento-card__title">Sleep Optimization</div>
+        <div class="bento-card__desc">Wears blue-light blocking glasses 3 hours before bed, tapes his mouth shut to force nasal breathing, and tracks his REM cycles like a NASA launch.</div>
+      </div>
+
+      <div class="bento-card" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+        <div class="bento-card__title">Pyjama Fashion Icon</div>
+        <div class="bento-card__desc">Regularly seen walking down luxury high-streets wearing $2,000 designer silk pyjamas. Confidence level: 9999.</div>
+        <div style="margin-top:10px;" class="img-box">
+          <img src="pigama.png" alt="Haaland in silk pyjamas" />
+        </div>
+      </div>
+
+      <div class="bento-card wide" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <div class="bento-card__title">Minecraft &amp; Video Games</div>
+        <div class="bento-card__desc">When asked what he does after scoring another hat-trick, he confessed: "I go home, play video games, eat food, and sleep." When pressed on which game, he admitted: "I cannot say, it's too embarrassing." (It was Minecraft).</div>
+      </div>
+    </div>
+  </section>
+
+  <img src="noce.png" alt="" class="center">
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="footer__ghost">HAALAND</div>
+    <div class="footer__inner">
+      <div>
+        <div class="footer__mark">HAALAND<span>·9</span></div>
+        <p class="footer__note">UNOFFICIAL FAN PAGE &amp; MEME ARCHIVE · ALL TRADEMARKS BELONG TO THEIR RESPECTIVE OWNERS · BUILT FOR LAUGHS &amp; GOALS</p>
+      </div>
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        STATUS: ONLINE · SYSTEM OK
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Reveal animation script
+    const reveals = document.querySelectorAll('[data-reveal]');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // Robot mode toggle
+    const btn = document.getElementById('robotToggle');
+    btn.addEventListener('click', () => {
+      const active = document.body.classList.toggle('robot-mode');
+      btn.setAttribute('aria-pressed', active);
+    });
+
+    // Number counters animation
+    const stats = document.querySelectorAll('[data-count]');
+    stats.forEach(stat => {
+      const target = +stat.getAttribute('data-count');
+      const decimals = stat.getAttribute('data-decimals') || 0;
+      let current = 0;
+      const step = target / 50;
+      const update = () => {
+        current += step;
+        if(current < target){
+          stat.innerText = current.toFixed(decimals);
+          requestAnimationFrame(update);
+        } else {
+          stat.innerText = target.toFixed(decimals);
+        }
+      };
+      update();
+    });
+  </script>
+</body>
+</html>
